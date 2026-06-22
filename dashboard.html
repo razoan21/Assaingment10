@@ -1,0 +1,61 @@
+<!-- dashboard.html -->
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div id="userInfo"></div>
+        <nav class="side-nav" id="sideNav"></nav>
+    </aside>
+    <main class="content">
+        <div id="statsGrid" class="grid stats-cards"></div>
+        <canvas id="analyticsChart" width="400" height="150"></canvas>
+        <div id="mainTable" class="table-container"></div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if(!user) location.href = 'login.html';
+
+    const renderDashboard = () => {
+        const sideNav = document.getElementById('sideNav');
+        const statsGrid = document.getElementById('statsGrid');
+
+        if(user.role === 'buyer') {
+            sideNav.innerHTML = `<a>My Orders</a><a>Wishlist</a><a>Settings</a>`;
+            statsGrid.innerHTML = `
+                <div class="card"><h3>Orders</h3><p>5</p></div>
+                <div class="card"><h3>Wishlist</h3><p>12</p></div>
+            `;
+            renderChart(['Jan', 'Feb', 'Mar'], [2, 5, 1], 'Purchases');
+        } 
+        else if (user.role === 'seller') {
+            sideNav.innerHTML = `<a>My Products</a><a>Add Product</a><a>Sales</a>`;
+            statsGrid.innerHTML = `
+                <div class="card"><h3>Total Sales</h3><p>$1,250</p></div>
+                <div class="card"><h3>Active Ads</h3><p>4</p></div>
+            `;
+            renderChart(['Mon', 'Tue', 'Wed', 'Thu'], [100, 250, 200, 500], 'Revenue ($)');
+        }
+        else if (user.role === 'admin') {
+            sideNav.innerHTML = `<a>Manage Users</a><a>Reports</a><a>Global Stats</a>`;
+            statsGrid.innerHTML = `
+                <div class="card"><h3>Total Users</h3><p>1,042</p></div>
+                <div class="card"><h3>Total Revenue</h3><p>$15,400</p></div>
+            `;
+            renderChart(['Electronics', 'Fashion', 'Furniture'], [40, 25, 35], 'Category Distribution', 'pie');
+        }
+    };
+
+    function renderChart(labels, data, label, type = 'line') {
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+        new Chart(ctx, {
+            type: type,
+            data: {
+                labels: labels,
+                datasets: [{ label: label, data: data, backgroundColor: '#3b82f6' }]
+            }
+        });
+    }
+
+    renderDashboard();
+</script>
